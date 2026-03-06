@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, X, Save } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Pencil, Trash2, X, Save, ExternalLink } from 'lucide-react';
 import { getCustomers, createCustomer, updateCustomer, deleteCustomer } from '../../utils/api.js';
 
 const EMPTY = { name: '', description: '', contactEmail: '', industry: '' };
@@ -56,7 +57,7 @@ export default function AdminCustomers() {
               <th className="px-4 py-3 text-left">Industry</th>
               <th className="px-4 py-3 text-left">Contact Email</th>
               <th className="px-4 py-3 text-left">Description</th>
-              <th className="px-4 py-3 text-left w-24">Actions</th>
+              <th className="px-4 py-3 text-left w-32">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -68,6 +69,7 @@ export default function AdminCustomers() {
                 <td className="px-4 py-3 text-gray-500 max-w-xs truncate">{c.description || '—'}</td>
                 <td className="px-4 py-3">
                   <div className="flex gap-1">
+                    <Link to={`/customers/${c._id}`} className="btn-ghost p-1.5 rounded" title="Manage customer"><ExternalLink size={14} /></Link>
                     <button onClick={() => openEdit(c)} className="btn-ghost p-1.5 rounded"><Pencil size={14} /></button>
                     <button onClick={() => handleDelete(c._id)} className="btn-ghost p-1.5 rounded text-red-500 hover:bg-red-50"><Trash2 size={14} /></button>
                   </div>

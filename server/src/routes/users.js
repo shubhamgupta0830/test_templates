@@ -4,10 +4,14 @@ import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
 const router = Router();
 
-// GET /api/users  — admin only
+// GET /api/users  — admin only. Optional ?role=stakeholder|tester to filter.
 router.get('/', requireAdmin, async (req, res) => {
   try {
-    const users = await User.find({ role: 'stakeholder' }, '-pinHash').sort({ name: 1 });
+    const filter = { role: { $in: ['stakeholder', 'tester'] } };
+    if (req.query.role && ['stakeholder', 'tester'].includes(req.query.role)) {
+      filter.role = req.query.role;
+    }
+    const users = await User.find(filter, '-pinHash').sort({ name: 1 });
     res.json(users);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -25,12 +29,13 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
-// POST /api/users  — admin only: whitelist a new stakeholder
+// POST /api/users  — admin only: whitelist a new stakeholder or tester
 router.post('/', requireAdmin, async (req, res) => {
   try {
-    const { name, email } = req.body;
+    const { name, email, role } = req.body;
     if (!name || !email) return res.status(400).json({ message: 'name and email are required' });
-    const user = await User.create({ name, email, role: 'stakeholder', isActive: true });
+    const assignedRole = role === 'tester' ? 'tester' : 'stakeholder';
+    const user = await User.create({ name, email, role: assignedRole, isActive: true });
     res.status(201).json(user);
   } catch (err) {
     if (err.code === 11000) return res.status(409).json({ message: 'Email already whitelisted' });

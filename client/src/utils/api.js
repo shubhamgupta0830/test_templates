@@ -60,7 +60,7 @@ export const saveConfig = (customerId, scriptId, variableValues) =>
   api.put(`/customer-configs/${customerId}/${scriptId}`, { variableValues });
 
 // Users
-export const getUsers = () => api.get('/users');
+export const getUsers = (params) => api.get('/users', { params });
 export const createUser = (data) => api.post('/users', data);
 export const updateUser = (id, data) => api.put(`/users/${id}`, data);
 export const deleteUser = (id) => api.delete(`/users/${id}`);
@@ -69,5 +69,16 @@ export const deleteUser = (id) => api.delete(`/users/${id}`);
 export const executeTestRun = (data) => api.post('/test-runs/execute', data);
 export const getTestRuns = (params) => api.get('/test-runs', { params });
 export const getTestRun = (id) => api.get(`/test-runs/${id}`);
+export const exportTestRun = (id) => api.get(`/test-runs/${id}/export`);
+export const getRunLiveUrl = (runId, scriptId) => api.get(`/test-runs/${runId}/live/${scriptId}`);
+
+// Script Submissions
+export const getSubmissions = (params) => api.get('/script-submissions', { params });
+export const getSubmission = (id) => api.get(`/script-submissions/${id}`);
+export const createSubmission = (data) => api.post('/script-submissions', data);
+export const updateSubmission = (id, data) => api.put(`/script-submissions/${id}`, data);
+export const deleteSubmission = (id) => api.delete(`/script-submissions/${id}`);
+export const reviewSubmission = (id, data) => api.post(`/script-submissions/${id}/review`, data);
+export const analyzeScriptVariables = (scriptText) => api.post('/script-submissions/analyze', { scriptText });
 
 export default api;

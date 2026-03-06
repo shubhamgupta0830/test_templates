@@ -38,17 +38,17 @@ router.post('/user-access', async (req, res) => {
     const { email } = req.body;
     if (!email) return res.status(400).json({ message: 'Email is required' });
 
-    const user = await User.findOne({ email: email.toLowerCase().trim(), role: 'stakeholder' });
+    const user = await User.findOne({ email: email.toLowerCase().trim(), role: { $in: ['stakeholder', 'tester'] } });
     if (!user) return res.status(404).json({ message: 'Email not found in whitelist' });
     if (!user.isActive) return res.status(403).json({ message: 'Access has been revoked for this email' });
 
     const token = jwt.sign(
-      { userId: user._id, role: 'stakeholder', name: user.name },
+      { userId: user._id, role: user.role, name: user.name },
       process.env.JWT_SECRET,
       { expiresIn: '8h' }
     );
 
-    res.json({ token, user: { id: user._id, name: user.name, email: user.email, role: 'stakeholder' } });
+    res.json({ token, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

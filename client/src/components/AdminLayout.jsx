@@ -1,14 +1,15 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Box, FileCode2, Users, Building2, PlayCircle, LogOut, TestTube2 } from 'lucide-react';
+import { LayoutDashboard, Box, FileCode2, Users, Building2, PlayCircle, LogOut, TestTube2, ClipboardCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const navItems = [
-  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/admin/modules',   label: 'Modules',   icon: Box },
-  { to: '/admin/scripts',   label: 'Scripts',   icon: FileCode2 },
-  { to: '/admin/customers', label: 'Customers', icon: Building2 },
-  { to: '/admin/users',     label: 'Users',     icon: Users },
-  { to: '/admin/test-runs', label: 'Test Runs', icon: PlayCircle },
+  { to: '/admin/dashboard',   label: 'Dashboard',   icon: LayoutDashboard },
+  { to: '/admin/modules',     label: 'Modules',     icon: Box },
+  { to: '/admin/scripts',     label: 'Scripts',     icon: FileCode2 },
+  { to: '/admin/customers',   label: 'Customers',   icon: Building2 },
+  { to: '/admin/users',       label: 'Users',       icon: Users },
+  { to: '/admin/submissions', label: 'Submissions', icon: ClipboardCheck },
+  { to: '/admin/test-runs',   label: 'Test Runs',   icon: PlayCircle },
 ];
 
 export default function AdminLayout() {

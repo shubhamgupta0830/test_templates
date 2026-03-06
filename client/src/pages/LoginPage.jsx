@@ -18,7 +18,7 @@ export default function LoginPage() {
     try {
       const { data } = await userAccess(email.trim());
       login(data.token, data.user);
-      navigate('/');
+      navigate(data.user.role === 'tester' ? '/tester' : '/');
     } catch (err) {
       setError(err.response?.data?.message || 'Access denied');
     } finally {

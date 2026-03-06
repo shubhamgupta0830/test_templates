@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { LogOut, TestTube2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
-import CustomerSelector from './CustomerSelector.jsx';
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
@@ -22,7 +21,6 @@ export default function Layout({ children }) {
           </Link>
 
           <div className="flex items-center gap-3 ml-auto">
-            <CustomerSelector />
             <span className="text-sm text-gray-500 hidden sm:block">{user?.name}</span>
             <button onClick={handleLogout} className="btn-ghost text-sm p-2 rounded-lg">
               <LogOut size={16} />

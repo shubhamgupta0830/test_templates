@@ -4,7 +4,7 @@ import TestScript from '../models/TestScript.js';
 import CustomerScriptConfig from '../models/CustomerScriptConfig.js';
 import { requireAuth } from '../middleware/auth.js';
 import { resolveText } from '../utils/interpolate.js';
-import { triggerExecution } from '../utils/executionStub.js';
+import { triggerExecution, getLiveUrl } from '../utils/executionStub.js';
 
 const router = Router();
 
@@ -91,7 +91,7 @@ router.get('/', requireAuth, async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(Number(limit))
       .populate('customerId', 'name')
-      .populate('scriptIds', 'title')
+      .populate({ path: 'scriptIds', select: 'title moduleId', populate: { path: 'moduleId', select: 'name' } })
       .populate('triggeredBy', 'name email');
 
     res.json(runs);
@@ -105,10 +105,58 @@ router.get('/:id', requireAuth, async (req, res) => {
   try {
     const run = await TestRun.findById(req.params.id)
       .populate('customerId', 'name')
-      .populate('scriptIds', 'title moduleId')
+      .populate({ path: 'scriptIds', select: 'title moduleId', populate: { path: 'moduleId', select: 'name' } })
       .populate('triggeredBy', 'name email');
     if (!run) return res.status(404).json({ message: 'Test run not found' });
     res.json(run);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/test-runs/:id/export
+// Returns CSV-friendly JSON: script titles, statuses, variable values used
+router.get('/:id/export', requireAuth, async (req, res) => {
+  try {
+    const run = await TestRun.findById(req.params.id)
+      .populate('customerId', 'name')
+      .populate({ path: 'scriptIds', select: 'title moduleId', populate: { path: 'moduleId', select: 'name' } })
+      .populate('triggeredBy', 'name email');
+    if (!run) return res.status(404).json({ message: 'Test run not found' });
+
+    const rows = (run.scriptIds || []).map((script) => {
+      const scriptId = script._id.toString();
+      const vars = run.variableValuesSnapshot?.get
+        ? (run.variableValuesSnapshot.get(scriptId) || {})
+        : (run.variableValuesSnapshot?.[scriptId] || {});
+      return {
+        runId: run._id.toString(),
+        customer: run.customerId?.name || '',
+        scriptTitle: script.title,
+        runStatus: run.status,
+        triggeredBy: run.triggeredBy?.name || run.triggeredBy?.email || '',
+        runDate: run.createdAt?.toISOString() || '',
+        variables: JSON.stringify(vars),
+      };
+    });
+
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// GET /api/test-runs/:id/live/:scriptId
+router.get('/:id/live/:scriptId', requireAuth, async (req, res) => {
+  try {
+    const run = await TestRun.findById(req.params.id);
+    if (!run) return res.status(404).json({ message: 'Test run not found' });
+
+    const sessionId = run.executionResponse?.sessions?.[req.params.scriptId];
+    if (!sessionId) return res.status(404).json({ message: 'No session available for this script' });
+
+    const data = await getLiveUrl(sessionId);
+    res.json({ liveUrl: data.liveUrl });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

@@ -22,3 +22,12 @@ export function requireAdmin(req, res, next) {
     next();
   });
 }
+
+export function requireTester(req, res, next) {
+  requireAuth(req, res, () => {
+    if (req.user.role !== 'tester') {
+      return res.status(403).json({ message: 'Tester access required' });
+    }
+    next();
+  });
+}

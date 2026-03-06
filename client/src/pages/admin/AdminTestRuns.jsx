@@ -59,9 +59,14 @@ export default function AdminTestRuns() {
               <tr key={run._id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium">{run.customerId?.name || '—'}</td>
                 <td className="px-4 py-3 text-gray-600">
-                  <div className="space-y-0.5">
+                  <div className="space-y-1.5">
                     {run.scriptIds?.map((s) => (
-                      <div key={s._id || s} className="text-xs">{s.title || s}</div>
+                      <div key={s._id || s} className="text-xs leading-tight">
+                        <div className="font-medium text-gray-700">{s.title || s}</div>
+                        {s.moduleId?.name && (
+                          <div className="text-gray-400">{s.moduleId.name}</div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </td>
